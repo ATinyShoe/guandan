@@ -1,0 +1,23 @@
+[Unit]
+Description=Guandan Swiss tournament manager
+After=network.target
+
+[Service]
+Type=simple
+User=guandan
+Group=guandan
+WorkingDirectory=/opt/guandan
+EnvironmentFile=/etc/guandan.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/guandan/server.py --port 8790
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+StateDirectory=guandan
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

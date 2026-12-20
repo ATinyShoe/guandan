@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>掼序 · 掼蛋积分编排</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell">
+        <a class="brand" href="#" aria-label="掼序首页">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect
+              x="3"
+              y="7"
+              width="20"
+              height="27"
+              rx="4"
+              transform="rotate(-13 13 20)"
+              fill="currentColor"
+            />
+            <rect
+              x="11"
+              y="2"
+              width="22"
+              height="30"
+              rx="4"
+              fill="currentColor"
+              stroke="var(--paper)"
+              stroke-width="2"
+              transform="rotate(9 22 17)"
+            />
+            <path
+              fill="var(--contrast)"
+              transform="rotate(9 22 17)"
+              d="M22 9C20 12 15 14 15 18C15 21.8 19 22.6 21.5 20L20 24H24L22.5 20C25 22.6 29 21.8 29 18C29 14 24 12 22 9Z"
+            />
+          </svg>
+          <strong>掼序</strong>
+          <small>掼蛋积分编排</small>
+        </a>
+        <nav class="top-actions" aria-label="操作">
+          <button class="top-action" id="homeButton" title="赛事列表" aria-label="赛事列表" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12" />
+            </svg>
+            <span>赛事列表</span>
+          </button>
+          <button class="top-action" id="exportButton" title="导出 Excel" aria-label="导出 Excel" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>
+            <span>导出 Excel</span>
+          </button>
+          <button class="top-action" id="logoutButton" title="退出" aria-label="退出" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4" /></svg>
+            <span>退出</span>
+          </button>
+        </nav>
+        <div class="themes" role="group" aria-label="外观主题"></div>
+      </div>
+    </header>
+    <main class="shell" id="app"><div class="loading">正在载入…</div></main>
+    <template id="loginView">
+      <section class="card login">
+        <div class="deck-art" aria-hidden="true">
+          <div class="deck">
+            <span class="ace"><i>♣</i></span>
+            <span class="ace"><i>♥</i></span>
+            <span class="ace"><i>♠</i></span>
+          </div>
+          <div class="deck-caption">
+            <b>掼序</b>
+            GUANDAN SWISS
+          </div>
+        </div>
+        <div class="entry">
+          <h1>赛事登录</h1>
+          <p>使用管理员发放的凭证进入赛事列表。</p>
+          <form id="loginForm">
+            <label for="code">使用凭证</label>
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 13a5 5 0 1 0-3-3l-8 8v3h4v-3h3v-2zM16 8h.1" />
+              </svg>
+              <input
+                id="code"
+                name="code"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="输入或粘贴凭证"
+                required
+              />
+            </div>
+            <p id="loginError" class="login-message" role="alert"></p>
+            <button class="primary" type="submit">
+              进入赛事列表
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+            </button>
+          </form>
+          <small>没有凭证或凭证已过期？请联系管理员开通。</small>
+        </div>
+      </section>
+    </template>
+    <template id="setupView">
+      <section class="card setup">
+        <div class="setup-head">
+          <h1>新建比赛</h1>
+          <p>填写比赛信息和参赛名单，生成首轮对阵。</p>
+        </div>
+        <form class="setup-body" id="setupForm">
+          <div class="form-grid">
+            <label>
+              比赛名称
+              <input name="name" maxlength="60" value="友谊杯掼蛋积分赛" required />
+            </label>
+            <label>
+              总轮数
+              <input name="rounds" type="number" min="1" max="15" value="5" required />
+              <span class="hint">最多 15 轮，取决于队伍数</span>
+            </label>
+            <label>
+              首轮编排
+              <select name="pairing">
+                <option value="adjacent">相邻编号</option>
+                <option value="random">随机抽签</option>
+              </select>
+            </label>
+          </div>
+          <div class="teams-field">
+            <div class="teams-label">
+              <label for="teams">
+                参赛队
+                <span class="hint">每行一队，可写“队名 | 队员甲、队员乙”</span>
+              </label>
+              <span class="line-count" id="lineCount">8 支队</span>
+            </div>
+            <textarea id="teams" name="teams" required>
+东风队 | 张强、李敏
+长江队 | 王磊、赵静
+金陵队 | 陈晨、刘洋
+云锦队 | 周宇、孙悦
+青松队 | 吴昊、徐宁
+明月队 | 郑凯、何佳
+远山队 | 林峰、许安
+星河队 | 唐杰、罗丹</textarea>
+          </div>
+          <div class="submit-row">
+            <div class="rule-strip">
+              <span>全程不淘汰</span>
+              <span>避免重复交手</span>
+              <span>支持单数轮空</span>
+            </div>
+            <button class="primary" type="submit">创建并编排首轮</button>
+          </div>
+        </form>
+      </section>
+    </template>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div
+      class="modal"
+      id="deleteModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      hidden
+    >
+      <div class="modal-card">
+        <h2 id="deleteModalTitle">确定删除赛事？</h2>
+        <p>该赛事的编排和全部成绩将永久删除，此操作无法撤销。</p>
+        <div class="modal-actions">
+          <button class="secondary" id="cancelDelete">取消</button>
+          <button class="danger" id="confirmDelete">确认删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/offline.js"></script>
+    <script src="js/views.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

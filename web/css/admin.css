@@ -1,0 +1,29 @@
+#panel, #message { max-width: 880px; margin: auto; }
+#panel .card, dialog { padding: 28px; margin-bottom: 20px; color: var(--ink); }
+#panel h1, #panel h2 { margin-bottom: 10px; }
+#panel label { margin: 16px 0; }
+#panel p { margin: 8px 0; }
+#panel button { padding: 9px 16px; }
+#panel .wide { width: 100%; margin-top: 12px; }
+.intro { margin-bottom: 24px; }
+.steps { color: var(--accent); font-size: 15px; }
+.row, .record-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.record { padding: 20px 0; border-top: 1px solid var(--line); }
+.record-actions { flex-wrap: wrap; }
+.record h3 { font-size: 18px; }
+.danger { border: 1px solid var(--line); }
+.badge { font-size: 13px; background: var(--soft); color: var(--accent); border-radius: 5px; padding: 3px 8px; }
+.inactive { color: var(--muted); }
+.code { font-size: 22px; font-family: monospace; letter-spacing: .05em; }
+#message { position: sticky; top: 10px; z-index: 2; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; background: var(--paper); margin-bottom: 20px; }
+main:has(.login:not([hidden])) #message { position: fixed; top: 76px; }
+.error { color: var(--danger); }
+dialog { width: min(460px, 100% - 32px); margin: auto; }
+dialog::backdrop { background: #0007; }
+dialog .row { justify-content: flex-end; margin-top: 20px; }
+#result textarea { min-height: 168px; }
+@media(max-width:650px) {
+  #panel .card, dialog { padding: 18px; }
+  .record.row { flex-direction: column; align-items: stretch; }
+  .record-actions button { flex: 1; }
+}

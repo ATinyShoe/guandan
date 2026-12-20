@@ -1,0 +1,22 @@
+# Local credentials, service overrides and tournament data
+.env
+.env.*
+!.env.example
+*.env
+/data/
+/guandan*.nginx
+/guandan.service
+admins.json
+access.json
+tournament.json
+tournaments.json
+*.tmp
+*.xlsx
+*.log
+
+# Local development
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+._*

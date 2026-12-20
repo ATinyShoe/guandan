@@ -1,0 +1,13 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name guandan.example.com;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/guandan-acme;
+    }
+
+    location / {
+        return 404;
+    }
+}

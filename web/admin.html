@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>掼序 · 凭证管理</title>
+    <link rel="stylesheet" href="/css/theme.css" />
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="掼序首页">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect
+              x="3"
+              y="7"
+              width="20"
+              height="27"
+              rx="4"
+              transform="rotate(-13 13 20)"
+              fill="currentColor"
+            />
+            <rect
+              x="11"
+              y="2"
+              width="22"
+              height="30"
+              rx="4"
+              fill="currentColor"
+              stroke="var(--paper)"
+              stroke-width="2"
+              transform="rotate(9 22 17)"
+            />
+            <path
+              fill="var(--contrast)"
+              transform="rotate(9 22 17)"
+              d="M22 9C20 12 15 14 15 18C15 21.8 19 22.6 21.5 20L20 24H24L22.5 20C25 22.6 29 21.8 29 18C29 14 24 12 22 9Z"
+            />
+          </svg>
+          <strong>掼序</strong>
+          <small>凭证管理</small>
+        </a>
+        <nav class="top-actions" aria-label="操作">
+          <button class="top-action" id="logout" title="退出管理" aria-label="退出管理" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4" /></svg>
+            <span>退出管理</span>
+          </button>
+        </nav>
+        <div class="themes" role="group" aria-label="外观主题"></div>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="message" role="status" aria-live="polite" hidden></div>
+      <section id="login" class="card login">
+        <div class="deck-art" aria-hidden="true">
+          <div class="deck">
+            <span class="ace"><i>♣</i></span>
+            <span class="ace"><i>♥</i></span>
+            <span class="ace"><i>♠</i></span>
+          </div>
+          <div class="deck-caption">
+            <b>掼序</b>
+            GUANDAN SWISS
+          </div>
+        </div>
+        <div class="entry">
+          <h1>管理员登录</h1>
+          <p class="muted">登录后可生成和管理使用凭证。</p>
+          <form id="loginForm">
+            <label>
+              管理员账号
+              <input name="username" autocomplete="username" required />
+            </label>
+            <label>
+              密码
+              <input name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="primary wide">登录管理</button>
+          </form>
+          <p style="margin: 20px 0 0"><a href="/">返回赛事登录页</a></p>
+        </div>
+      </section>
+      <div id="panel" hidden>
+        <div class="intro">
+          <h1>凭证管理</h1>
+          <p class="steps">① 选择时长　② 生成凭证　③ 复制发送</p>
+        </div>
+        <section class="card">
+          <h2>生成凭证</h2>
+          <form id="createForm">
+            <label>
+              使用者称呼（选填）
+              <input name="name" placeholder="可留空，例如：张先生" maxlength="40" />
+              <span class="muted" style="font-size: 16px; font-weight: 400">登录后显示在欢迎提示中。</span>
+            </label>
+            <label>
+              赛事权限
+              <select name="permission">
+                <option value="manage">可管理 · 查看、导出、新建、改分和删除所有赛事</option>
+                <option value="read">只读 · 查看和导出所有赛事</option>
+              </select>
+            </label>
+            <label>
+              可以使用多久？
+              <select name="hours" id="hours">
+                <option value="4">4 小时</option>
+                <option value="12" selected>12 小时</option>
+                <option value="24">1 天</option>
+                <option value="72">3 天</option>
+                <option value="168">7 天</option>
+                <option value="720">30 天</option>
+                <option value="permanent">永久有效</option>
+              </select>
+            </label>
+            <p class="muted">从现在开始计时，到期自动停止使用。永久凭证不会自动到期，可随时作废。</p>
+            <button class="primary wide">生成使用凭证</button>
+          </form>
+        </section>
+        <section id="result" class="card result" hidden>
+          <h2>凭证已准备好</h2>
+          <p id="resultWho"></p>
+          <p id="code" class="code"></p>
+          <label>
+            发送给对方的内容
+            <textarea id="invitation" readonly></textarea>
+          </label>
+          <button id="copy" class="primary wide">复制邀请，发给对方</button>
+          <p class="muted" style="margin: 14px 0 0">请现在复制保存。离开此页后，不再显示完整凭证。</p>
+        </section>
+        <section class="card">
+          <div class="row">
+            <h2>已发出的凭证</h2>
+            <button id="refresh" class="secondary">刷新</button>
+          </div>
+          <p class="muted">“立即作废”保留记录；“删除记录”移除记录，同时停止使用。</p>
+          <div id="records"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="confirm">
+      <h2 id="confirmTitle">确定作废这份凭证？</h2>
+      <p id="revokeName"></p>
+      <p id="confirmDescription">作废后，对方立即失去使用权限，无法恢复。需要时可重新开通。</p>
+      <div class="row">
+        <button id="cancel" class="secondary">取消</button>
+        <button id="revoke" class="danger">确认作废</button>
+      </div>
+    </dialog>
+    <script src="/js/admin.js"></script>
+  </body>
+</html>
